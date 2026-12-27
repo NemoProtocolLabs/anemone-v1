@@ -1,0 +1,7 @@
+npm ci
+WORK=$(mktemp -d)
+npm run recover -- \
+  --package 0xCORE_PACKAGE_ID \
+  --position 0xPOSITION_ID \
+  --owner 0xOWNER_ADDRESS \
+  --out "$WORK/anemone-redeem.json"

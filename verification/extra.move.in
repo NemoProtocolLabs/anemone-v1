@@ -1,0 +1,111 @@
+
+#[spec(prove, target = anemone_savings::position::construct)]
+fun construct_spec(stake: &StakedSui, pool: &Pool, validator: address, term_epochs: u64,
+    flexible: bool, yield_bps: u64, exit_bps: u64, ctx: &mut TxContext): Position {
+    let a = staking_pool::stake_activation_epoch(stake);
+    requires(term_epochs <= MAX_U64 - a);
+    let sender = ctx.sender();
+    let p = construct(stake, pool, validator, term_epochs, flexible, yield_bps, exit_bps, ctx);
+    ensures(p.owner == sender && p.validator == validator && p.pool_id == object::id(pool));
+    ensures(p.staked_sui_id == object::id(stake));
+    ensures(p.principal_mist == staking_pool::staked_sui_amount(stake));
+    ensures(p.creation_fee_mist == p.principal_mist / (if (flexible) 1000 else 2000));
+    ensures(p.flexible == flexible && p.yield_bps == yield_bps && p.exit_bps == exit_bps);
+    ensures(p.activation_epoch == a && p.term_epochs == term_epochs && p.unlock_epoch == a + term_epochs);
+    p
+}
+
+#[spec(prove, target = anemone_savings::position::native_epoch)]
+fun activation_spec(ctx: &TxContext): u64 {
+    requires(ctx.epoch() < MAX_U64);
+    let e = native_epoch(ctx);
+    ensures(e > ctx.epoch() && e - ctx.epoch() == 1);
+    e
+}
+
+#[spec(prove, target = anemone_savings::position::native_rewards)]
+fun rewards_spec(rewards_pool: &mut Balance<SUI>, total_sui_withdraw_amount: u64,
+    principal_withdraw_amount: u64): Balance<SUI> {
+    let before = rewards_pool.value();
+    let gain = if (principal_withdraw_amount < total_sui_withdraw_amount)
+        total_sui_withdraw_amount - principal_withdraw_amount else 0;
+    let b = native_rewards(rewards_pool, total_sui_withdraw_amount, principal_withdraw_amount);
+    ensures(b.value() == (if (gain > before) before else gain));
+    ensures(b.value().to_int().add(rewards_pool.value().to_int()) == before.to_int());
+    b
+}
+
+#[spec(prove, target = anemone_savings::position::take_credit)]
+fun credit_spec(pool: &mut Pool, id: ID): u64 {
+    requires(df::exists_with_type<ID,u64>(&pool.id, id));
+    let expected = *df::borrow<ID,u64>(&pool.id, id);
+    let amount = take_credit(pool, id);
+    ensures(amount == expected);
+    ensures(!df::exists_with_type<ID,u64>(&pool.id, id));
+    amount
+}
+
+fun vest_claim(pool: &mut Pool, slot: Slot): u64 {
+    if (slot.bonus > 0) df::add(&mut pool.id, slot.position, slot.bonus);
+    take_credit(pool, slot.position)
+}
+
+#[spec(prove, target = anemone_savings::position::vest_claim)]
+fun roundtrip_spec(pool: &mut Pool, slot: Slot): u64 {
+    requires(slot.bonus > 0 && !df::exists_(&pool.id, slot.position));
+    let id = slot.position;
+    let expected = slot.bonus;
+    let amount = vest_claim(pool, slot);
+    ensures(amount == expected && !df::exists_with_type<ID,u64>(&pool.id, id));
+    amount
+}
+
+#[spec_only]
+use prover::prover::forall;
+
+#[ext(pure)]
+fun other(k: u64, j: u64, pool: &Pool, id: ID): bool {
+    k == j || k >= pool.active.length() || pool.active[k].position != id
+}
+
+#[ext(pure)]
+fun match_at(pool: &Pool, id: ID, j: u64): bool {
+    j < pool.active.length() && pool.active[j].position == id &&
+    forall!(|k| other(*k, j, pool, id))
+}
+
+#[spec_only(loop_inv(target = active_claim)), ext(pure)]
+fun active_inv(pool: &Pool, id: ID, j: u64, i: u64, __old_pool: &Pool): bool {
+    i <= j && match_at(pool,id,j) && &pool.active == &__old_pool.active
+}
+
+#[spec(prove, target = anemone_savings::position::active_claim)]
+fun active_spec(pool: &mut Pool, id: ID, j: u64): u64 {
+    requires(!df::exists_(&pool.id, id));
+    requires(match_at(pool,id,j));
+    let expected = pool.active[j].bonus;
+    let len = pool.active.length();
+    let amount = active_claim(pool, id, j);
+    ensures(amount == expected && pool.active.length() == len - 1);
+    ensures(forall!(|k| other(*k, 18446744073709551615, pool, id)));
+    amount
+}
+
+#[ext(pure)]
+fun absent(pool: &Pool, id: ID): bool {
+    forall!(|k| other(*k, 18446744073709551615, pool, id))
+}
+
+#[spec_only(loop_inv(target = absent_claim)), ext(pure)]
+fun absent_inv(pool: &Pool, id: ID, i: u64, __old_pool: &Pool): bool {
+    i <= pool.active.length() && absent(pool,id) && &pool.active == &__old_pool.active
+}
+
+#[spec(prove, target = anemone_savings::position::absent_claim)]
+fun absent_spec(pool: &mut Pool, id: ID): u64 {
+    requires(!df::exists_(&pool.id, id) && absent(pool,id));
+    let len = pool.active.length();
+    let amount = absent_claim(pool,id);
+    ensures(amount == 0 && pool.active.length() == len);
+    amount
+}

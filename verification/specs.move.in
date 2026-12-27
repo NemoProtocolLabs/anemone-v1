@@ -1,0 +1,100 @@
+
+#[spec_only]
+use prover::prover::{requires, ensures, asserts};
+
+#[spec(prove, target = anemone_savings::position::fee)]
+fun fee_spec(amount: u64, bps: u64): u64 {
+    requires(bps == 5 || bps == 10 || bps == 1000 || bps == 2000);
+    let result = fee(amount, bps);
+    ensures(result == if (bps == 5) amount / 2000 else if (bps == 10) amount / 1000
+        else if (bps == 1000) amount / 10 else amount / 5);
+    ensures(result <= amount);
+    result
+}
+
+#[spec(prove, target = anemone_savings::position::checked_unlock_epoch)]
+fun unlock_spec(activation_epoch: u64, term_epochs: u64): u64 {
+    let sum = activation_epoch.to_int().add(term_epochs.to_int());
+    asserts(sum.lte(18446744073709551615u64.to_int()));
+    let result = checked_unlock_epoch(activation_epoch, term_epochs);
+    ensures(result.to_int() == sum);
+    result
+}
+
+#[spec(prove, target = anemone_savings::position::weight)]
+fun weight_spec(slot: &Slot, epoch: u64): u128 {
+    requires(slot.units <= 221360928884514619380);
+    requires(slot.end >= slot.start && slot.end - slot.start <= 1460);
+    let result = weight(slot, epoch);
+    ensures(result == if (slot.start < epoch && epoch < slot.end)
+        slot.units * ((epoch - slot.start) as u128) else 0);
+    ensures(result <= 322965595242506829675420);
+    result
+}
+
+#[spec(prove, target = anemone_savings::position::is_matured)]
+fun maturity_spec(position: &Position, ctx: &TxContext): bool {
+    let result = is_matured(position, ctx);
+    ensures(result == !(ctx.epoch() < position.unlock_epoch));
+    result
+}
+
+#[spec(prove, target = anemone_savings::position::opening_checks)]
+fun opening_spec(ctx: &TxContext, reviewed_epoch: u64, principal: &Coin<SUI>,
+    term_epochs: u64, pool: &Pool, yield_bps: u64, exit_bps: u64) {
+    asserts(ctx.epoch() == reviewed_epoch && pool.sealed &&
+        term_epochs > 0 && term_epochs < 1461 && principal.value() >= 1000000000 &&
+        yield_bps == 1000 && exit_bps == 2000);
+    opening_checks(ctx, reviewed_epoch, principal, term_epochs, pool, yield_bps, exit_bps)
+}
+
+#[spec(prove, target = anemone_savings::position::withdrawal_checks)]
+fun withdrawal_spec(position: &Position, pool: &Pool, ctx: &TxContext,
+    receipt_id: ID, early: bool, reviewed_epoch: u64) {
+    let mature = ctx.epoch() >= position.unlock_epoch;
+    asserts(position.owner == ctx.sender() && object::id(pool) == position.pool_id &&
+        receipt_id == position.staked_sui_id &&
+        ((mature && !early) ||
+        (!mature && early && position.flexible && reviewed_epoch == ctx.epoch())));
+    withdrawal_checks(position, pool, ctx, receipt_id, early, reviewed_epoch)
+}
+
+#[spec(prove, target = anemone_savings::position::settlement_slice)]
+fun settlement_spec(pool: &mut Pool, payout: &mut Balance<SUI>, principal_mist: u64,
+    bonus: u64, early: bool, yield_bps: u64, exit_bps: u64): Balance<SUI> {
+    requires(yield_bps == 1000 && exit_bps == 2000);
+    let funds = pool.funds.value();
+    let carry = pool.carry;
+    let native_amount = payout.value();
+    let old_exit = pool.exit_revenue;
+    let old_yield = pool.yield_revenue;
+    requires(carry <= funds && bonus <= funds - carry);
+    requires(native_amount <= MAX_U64 - funds);
+    let limit = 340282366920938463463374607431768211455u128 - (MAX_U64 as u128);
+    requires(old_exit <= limit && old_yield <= limit);
+    let gross = if (early) native_amount else native_amount + bonus;
+    let gain = if (gross > principal_mist) gross - principal_mist else 0;
+    let expected = if (early) gain / 5 else gain / 10;
+    let retained = if (early) gain - expected else 0;
+    let treasury = settlement_slice(pool, payout, principal_mist, bonus, early, yield_bps, exit_bps);
+    ensures(treasury.value() == expected);
+    ensures(payout.value() == gross - (if (early) gain else expected));
+    ensures(payout.value() >= (if (gross < principal_mist) gross else principal_mist));
+    ensures(pool.funds.value() == (if (early) funds + retained else funds - bonus));
+    ensures(pool.carry == (if (early) carry + bonus + retained else carry));
+    ensures(pool.exit_revenue == old_exit + (if (early) (expected as u128) else 0));
+    ensures(pool.yield_revenue == old_yield + (if (early) 0 else (expected as u128)));
+    ensures(payout.value().to_int().add(treasury.value().to_int()).add(pool.funds.value().to_int())
+        == native_amount.to_int().add(funds.to_int()));
+    treasury
+}
+
+#[spec(prove, target = anemone_savings::position::slot_checks)]
+fun slot_spec(pool: &Pool, term_epochs: u64, position: &Position, flexible: bool): u128 {
+    asserts(term_epochs < 30 || pool.active.length() <= 63);
+    let units = slot_checks(pool, term_epochs, position, flexible);
+    let base = (position.principal_mist as u128) * 10;
+    ensures(units == (if (term_epochs < 30) 0 else if (flexible) base else base + base / 5));
+    ensures(units <= 221360928884514619380);
+    units
+}

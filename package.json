@@ -1,0 +1,50 @@
+{
+  "license": "MIT",
+  "name": "anemone-v1",
+  "version": "1.0.0-alpha.6",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "capture:ui": "node scripts/capture-ui.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run format:check && npm run test && npm run build && npm run contracts:test && npm run contracts:build && npm run contracts:negative && npm run dependencies:check",
+    "dependencies:check": "node scripts/check-framework-locks.mjs",
+    "contracts:build": "sui move build --path anemone_savings",
+    "contracts:test": "sui move test --path anemone_savings",
+    "contracts:negative": "node scripts/check-nontransfer.mjs",
+    "recover": "node --import tsx scripts/recover.ts",
+    "deployment": "node --import tsx scripts/deployment.ts",
+    "smoke:read": "node --import tsx scripts/smoke-read.ts",
+    "test:localnet": "node --import tsx scripts/test-localnet.ts",
+    "package:demo": "node scripts/package-demo.mjs",
+    "verify:demo": "node scripts/verify-demo.mjs"
+  },
+  "dependencies": {
+    "@mysten/dapp-kit-react": "3.0.5",
+    "@mysten/sui": "3.1.2",
+    "lucide-react": "1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "prettier": "3.7.4",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}

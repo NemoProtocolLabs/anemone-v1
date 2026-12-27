@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "chain": "4c78adac",
+  "package": "0x7b120832eb7dd63ba4b22f4e93324e1a921d2457c5bcc0971215e6491af132cc",
+  "pool": "0xc45c92c20a4ccaa4a88d701cee72fa72ae5ac516b2a9c1e3bcff5c43bc1336cf",
+  "publish": "iMxLvrqcq3RDSA7LJkSbWrwZsT6jzPHpANiTNCSZhnZ",
+  "seal": "Bsm3EYaZPQjjviZCbHNcjdaR2FX3FeFPfKbREDDkyy57",
+  "deletedUpgradeCap": "0xf0a58db8fdaf89e0b8ad0c4fa07c3df7b05109f3ff127f8b783ab9f51138bd7f",
+  "treasury": "0xadea1910ac0e738dc020247bc5408b57b15f3701026a96098b716a35c3a6c52f",
+  "source": "37775e3a58d252d6632b19c6ed1ec45ef9432909",
+  "cli": "1.78.1",
+  "sourceVerified": true,
+  "audited": false,
+  "checks": "Strict and Flexible open simulated only"
+}

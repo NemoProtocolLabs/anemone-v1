@@ -1,0 +1,13 @@
+[package]
+name = "anemone_savings"
+edition = "2024"
+
+[dependencies]
+SuiProver = { git = "https://github.com/asymptotic-code/sui-prover.git", subdir = "packages/sui-prover", rev = "82b1f464d4f1b2c414c5cd4d9e08560d34295222" }
+Sui = { git = "https://github.com/asymptotic-code/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "512c3ff9a14608d281f4b1095508f59cf7ad6cce", override = true }
+SuiSystem = { git = "https://github.com/asymptotic-code/sui.git", subdir = "crates/sui-framework/packages/sui-system", rev = "512c3ff9a14608d281f4b1095508f59cf7ad6cce", override = true }
+MoveStdlib = { git = "https://github.com/asymptotic-code/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "512c3ff9a14608d281f4b1095508f59cf7ad6cce", override = true }
+
+[addresses]
+anemone_savings = "0x0"
+sui_system = "0x3"

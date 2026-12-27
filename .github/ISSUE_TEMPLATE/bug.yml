@@ -1,0 +1,20 @@
+name: Bug report
+description: Report an implementation or product-rule defect without secrets
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Commit / network / package ID
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Trigger, expected result, actual result
+      description: Never include private keys. Report exploitable asset-loss defects privately.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Test output, digest or screenshot

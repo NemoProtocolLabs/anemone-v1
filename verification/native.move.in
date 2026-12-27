@@ -1,0 +1,84 @@
+
+// Appended only to the test module of a disposable package.
+#[test]
+fun three_wallets_same_epoch_exits_delayed_redemption() {
+    let mut r = setup(30);
+    let validator = r.genesis_validator_addresses()[0];
+    let mut receipts = vector[];
+    let mut parents = vector[];
+    let owners = vector[OWNER, ATTACKER, @0xC];
+    let mut i = 0;
+    while (i < 3) {
+        let who = owners[i];
+        r.set_sender(who);
+        if (i > 0) {
+            let sc = r.scenario_mut();
+            let mut system = sc.take_shared<SuiSystemState>();
+            let mut pool = sc.take_shared<Pool>();
+            position::open(&mut system, coin::mint_for_testing<SUI>(10_000_000_000, sc.ctx()),
+                validator, 30, 0, &mut pool, true, 1000, 2000, coin::mint_for_testing<SUI>(10_000_000, sc.ctx()), sc.ctx());
+            test_scenario::return_shared(pool);
+            test_scenario::return_shared(system);
+            r.set_sender(who);
+        };
+        let sc = r.scenario_mut();
+        let p = sc.take_from_sender<Position>();
+        let child = position::staked_sui_id(&p);
+        let parent = object::id_address(&p);
+        assert!(position::owner(&p) == who);
+        assert!(!receipts.contains(&child) && !parents.contains(&parent));
+        assert!(test_scenario::ids_for_address<StakedSui>(parent) == vector[child]);
+        receipts.push_back(child);
+        parents.push_back(parent);
+        test_scenario::return_to_sender(sc,p);
+        i = i+1;
+    };
+    advance(&mut r);
+    let opts = r.advance_epoch_opts().computation_charge(100_000);
+    balance::destroy_for_testing(r.advance_epoch(option::some(opts)));
+    let mut previous = 0;
+    let mut revenue = 0u128;
+    i = 1;
+    while (i < 3) {
+        r.set_sender(owners[i]);
+        let sc = r.scenario_mut();
+        let p = sc.take_from_sender<Position>();
+        let ticket = test_scenario::receiving_ticket_by_id<StakedSui>(receipts[i]);
+        let mut system = sc.take_shared<SuiSystemState>();
+        let mut pool = sc.take_shared<Pool>();
+        position::exit(&mut system,p,ticket,&mut pool,2,sc.ctx());
+        let (funds,carry,fee,y) = position::pool_totals(&pool);
+        assert!(funds > previous && carry == 0 && y == 0);
+        assert!((fee-revenue) == (((funds-previous + ((fee-revenue) as u64))/5) as u128));
+        previous = funds;
+        revenue = fee;
+        test_scenario::return_shared(pool);
+        test_scenario::return_shared(system);
+        r.set_sender(owners[i]);
+        let sc = r.scenario_mut();
+        assert!(test_scenario::ids_for_address<StakedSui>(parents[i]).is_empty());
+        assert!(test_scenario::ids_for_sender<Position>(sc).is_empty());
+        assert!(test_scenario::ids_for_address<StakedSui>(parents[0]) == vector[receipts[0]]);
+        let net = sc.take_from_sender<Coin<SUI>>();
+        assert!(coin::value(&net) == 10_000_000_000);
+        coin::burn_for_testing(net);
+        i = i+1;
+    };
+    i = 2;
+    while (i < 34) { advance(&mut r); i = i+1 };
+    r.set_sender(OWNER);
+    redeem(&mut r);
+    r.set_sender(OWNER);
+    let sc = r.scenario_mut();
+    assert!(test_scenario::ids_for_address<StakedSui>(parents[0]).is_empty());
+    assert!(test_scenario::ids_for_sender<Position>(sc).is_empty());
+    let pool = sc.take_shared<Pool>();
+    let (funds,carry,fee,y) = position::pool_totals(&pool);
+    assert!(funds == 0 && carry == 0 && fee == revenue);
+    let net = sc.take_from_sender<Coin<SUI>>();
+    let gross = coin::value(&net) + (y as u64) - 10_000_000_000;
+    assert!(gross >= previous && ((gross / 10) as u128) == y);
+    coin::burn_for_testing(net);
+    test_scenario::return_shared(pool);
+    r.finish();
+}

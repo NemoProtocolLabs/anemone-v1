@@ -1,0 +1,2 @@
+axiom (forall t: $0_position_Pool, k: $2_object_ID :: {(dynamic_field_exists_'$2_object_ID_$0_position_Pool'(t, k))}
+   ContainsTable(t->$dynamic_fields'$2_object_ID_u64', $EncodeKey'$2_object_ID'(k)) ==> dynamic_field_exists_'$2_object_ID_$0_position_Pool'(t, k));

@@ -1,0 +1,34 @@
+position.move SHA-256 1e15065f2b76fe1a52d046f9fcf5ace2453e31a897fee06ca514fefcd16ee3c6
+PASS weight and numerator widths (sat, unsat)
+PASS empty prefix (sat, unsat)
+PASS integer quotient (sat, unsat)
+PASS one more slot (sat, unsat)
+PASS residual below slot count (sat, unsat)
+PASS residual winner ordering (sat, unsat)
+PASS zero initialization (sat, unsat)
+PASS credit from carry, including dust (sat, unsat)
+PASS vesting (sat, unsat)
+PASS mature withdrawal (sat, unsat)
+PASS early exit before redistribution (sat, unsat)
+PASS initial empty key (sat, unsat)
+PASS fresh CD and receipt (sat, unsat)
+PASS eligible accrual (sat, unsat)
+PASS vest exactly current pending amount (sat, unsat)
+PASS exit recycles pending (sat, unsat)
+PASS redeem consumes vested (sat, unsat)
+PASS abort preserves state (sat, unsat)
+PASS distinct live parents cannot bind the same receipt (sat, unsat)
+PASS first eligible epoch despite inactivity (sat, unsat)
+PASS carry left implies zero elapsed for a surviving slot (sat, unsat)
+PASS reverse swap-remove moves only a checked survivor (sat, unsat)
+PASS key isolation and consumption
+PASS negative control: omitted deletion permits replay
+PASS Check absent, activation, active, construct, credit, fee, maturity, opening, rewards, roundtrip, settlement, slot, unlock, weight, withdrawal
+PASS Assume absent, activation, active, construct, credit, fee, maturity, opening, rewards, roundtrip, settlement, slot, unlock, weight, withdrawal
+PASS SpecNoAbortCheck absent, activation, active, construct, credit, fee, maturity, opening, rewards, roundtrip, settlement, slot, unlock, weight, withdrawal
+PASS negative control: missing bonus rejected by settlement_spec carry postcondition
+PASS empty partial bijection (sat, unsat)
+PASS open preserves both inverse laws and unrelated bindings (sat, unsat)
+PASS settle preserves both inverse laws and unrelated bindings (sat, unsat)
+PASS negative control: consuming only the parent breaks inverse (sat, sat)
+PASS source wiring regression guard

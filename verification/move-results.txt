@@ -1,0 +1,51 @@
+[NOTE] Dependencies on Sui, MoveStdlib, Bridge, DeepBook, and SuiSystem are automatically added, but this feature is disabled for your package because you have explicitly included dependencies on MoveStdlib, Sui, and SuiSystem. Consider removing these dependencies from `Move.toml`.
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+INCLUDING DEPENDENCY SuiSystem
+BUILDING anemone_savings
+Running Move unit tests
+[ PASS    ] anemone_savings::position::eager_vs_lazy_0
+[ PASS    ] anemone_savings::position::eager_vs_lazy_1
+[ PASS    ] anemone_savings::position::eager_vs_lazy_10
+[ PASS    ] anemone_savings::position::eager_vs_lazy_11
+[ PASS    ] anemone_savings::position_tests::activation_is_not_maturity
+[ PASS    ] anemone_savings::position::eager_vs_lazy_12
+[ PASS    ] anemone_savings::position::eager_vs_lazy_13
+[ PASS    ] anemone_savings::position::eager_vs_lazy_14
+[ PASS    ] anemone_savings::position::eager_vs_lazy_15
+[ PASS    ] anemone_savings::position::eager_vs_lazy_2
+[ PASS    ] anemone_savings::position::eager_vs_lazy_3
+[ PASS    ] anemone_savings::position::eager_vs_lazy_4
+[ PASS    ] anemone_savings::position::eager_vs_lazy_5
+[ PASS    ] anemone_savings::position::eager_vs_lazy_6
+[ PASS    ] anemone_savings::position::eager_vs_lazy_7
+[ PASS    ] anemone_savings::position_tests::active_flexible_exit
+[ PASS    ] anemone_savings::position::eager_vs_lazy_8
+[ PASS    ] anemone_savings::position::eager_vs_lazy_9
+[ PASS    ] anemone_savings::position::epoch_overflow_rejected
+[ PASS    ] anemone_savings::position::fee_boundaries
+[ PASS    ] anemone_savings::position::full_registry_tied_weights
+[ PASS    ] anemone_savings::position::idle_carry_skips_later_cohort
+[ PASS    ] anemone_savings::position::weighted_bonus_and_vesting
+[ PASS    ] anemone_savings::position_tests::attacker_rejected_even_if_position_supplied
+[ PASS    ] anemone_savings::position_tests::below_native_minimum_rejected
+[ PASS    ] anemone_savings::position_tests::cancel_cannot_become_exit
+[ PASS    ] anemone_savings::position_tests::custom_term_uses_epochs
+[ PASS    ] anemone_savings::position_tests::different_stake_child_rejected
+[ PASS    ] anemone_savings::position_tests::extreme_term_rejected_before_staking
+[ PASS    ] anemone_savings::position_tests::fresh_review_after_epoch_change_uses_new_activation
+[ PASS    ] anemone_savings::position_tests::funded_exit_bonus_vests_and_pays_net
+[ PASS    ] anemone_savings::position_tests::future_review_rejected
+[ PASS    ] anemone_savings::position_tests::maximum_term_begins_at_native_activation
+[ PASS    ] anemone_savings::position_tests::native_stake_epoch_and_exact_maturity
+[ PASS    ] anemone_savings::position_tests::one_epoch_above_maximum_rejected
+[ PASS    ] anemone_savings::position_tests::one_epoch_before_maturity_rejected
+[ PASS    ] anemone_savings::position_tests::pending_flexible_cancellation
+[ PASS    ] anemone_savings::position_tests::redemption_after_maturity_pays_owner
+[ PASS    ] anemone_savings::position_tests::redemption_before_activation_rejected
+[ PASS    ] anemone_savings::position_tests::stale_review_after_epoch_change_rejected
+[ PASS    ] anemone_savings::position_tests::strict_cannot_cancel
+[ PASS    ] anemone_savings::position_tests::strict_cannot_exit
+[ PASS    ] anemone_savings::position_tests::three_wallets_same_epoch_exits_delayed_redemption
+[ PASS    ] anemone_savings::position_tests::zero_term_rejected
+Test result: OK. Total tests: 44; passed: 44; failed: 0

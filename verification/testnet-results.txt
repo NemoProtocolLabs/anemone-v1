@@ -1,0 +1,14 @@
+Base58: 69WiPg3DAQiwdxfncX6wYQ2siKwAe6L9BZthQea3JNMD
+Hex: 4c78adac sui 1.78.1-homebrew
+publish iMxLvrqcq3RDSA7LJkSbWrwZsT6jzPHpANiTNCSZhnZ checkpoint 422386970
+seal Bsm3EYaZPQjjviZCbHNcjdaR2FX3FeFPfKbREDDkyy57 checkpoint 422387194
+PASS sealed pool, treasury and UpgradeCap deletion 0xc45c92c20a4ccaa4a88d701cee72fa72ae5ac516b2a9c1e3bcff5c43bc1336cf
+PASS local sources and manifests match 37775e3a58d252d6632b19c6ed1ec45ef9432909
+PASS dependency IDs, recorded linkage versions [(1, 26), (2, 61), (3, 32)]
+PASS exact bound bytecode 0x7b120832eb7dd63ba4b22f4e93324e1a921d2457c5bcc0971215e6491af132cc 4585 bytes SHA-256 f6a6f1036359d732f90dc47a7fb90ea154e8bc5e3c87fe1a060c4eac32e84720
+SuiSystem live version 32 different or absent modules ['validator']
+Matching function disassemblies validator request_add_stake, request_withdraw_stake
+Sui live version 61 different or absent modules ['allowance', 'bcs', 'clock', 'coin', 'coin_registry', 'coin_regulation', 'deny_list', 'derived_object', 'display', 'funds_accumulator', 'object', 'protocol_config']
+Matching function disassemblies object new, delete, id, id_address, id_to_address, uid_to_inner
+Matching function disassemblies coin value, from_balance, into_balance
+PASS selected dependency checks only
